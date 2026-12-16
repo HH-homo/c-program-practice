@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指针与字符串 · 编程题练习</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --panel: #ffffff;
+    --line: #dce3ec;
+    --ink: #1f2937;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #ecfdf5;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --amber: #b45309;
+    --code-bg: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .topbar {
+    height: 52px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    gap: 14px;
+    position: relative;
+  }
+  .topbar .brand { font-weight: 700; font-size: 16px; }
+  .topbar .brand small { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 12px; }
+  .topbar .brand a { color: var(--muted); font-weight: 400; font-size: 13px; text-decoration: none; margin-right: 10px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  .topbar .brand a:hover { background: #f1f5f9; color: var(--ink); }
+  .topbar .right { margin-left: auto; color: var(--muted); font-size: 12px; display: flex; gap: 10px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr) 196px;
+    gap: 14px;
+    padding: 14px 16px 18px;
+    max-width: 1500px;
+    margin: 0 auto;
+    min-height: calc(100% - 52px);
+    align-items: start;
+  }
+  .side, .main-panel, .right { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .side { padding: 16px; position: sticky; top: 14px; }
+  .side h2 { font-size: 15px; margin: 0 0 12px; line-height: 1.5; }
+  .side dl { margin: 0; font-size: 13px; }
+  .side dt { color: var(--muted); margin-top: 8px; }
+  .side dd { margin: 2px 0 0; }
+  .main-wrap { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .main-panel { padding: 20px 24px 18px; min-width: 0; }
+  .problem-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .problem-head h1 { font-size: 19px; margin: 0; }
+  .pts { color: var(--blue); font-size: 13px; background: var(--blue-soft); border: 1px solid #dbeafe; border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+  .fav-btn { margin-left: auto; padding: 3px 10px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+  .fav-btn.on { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+  .sec-title { font-weight: 700; font-size: 13px; margin: 14px 0 4px; color: #0f172a; }
+  .statement p { margin: 6px 0; }
+  .statement ul { margin: 4px 0 8px; padding-left: 22px; }
+  .statement li { margin: 2px 0; }
+  .samples { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 4px; }
+  .sample-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  pre.code, pre.plain {
+    margin: 0;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow: auto;
+    white-space: pre;
+    tab-size: 4;
+  }
+  .editor-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .editor-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--line);
+  }
+  .editor-bar .title { font-weight: 700; font-size: 13px; margin-right: auto; }
+  .editor-bar .title span { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 6px 14px;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  button:hover:not(:disabled) { background: #f1f5f9; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.primary:hover:not(:disabled) { background: #1d4ed8; }
+  .editor {
+    display: flex;
+    background: #1e1e1e;
+    min-height: 300px;
+  }
+  .gutter {
+    flex: 0 0 auto;
+    padding: 12px 8px 12px 12px;
+    color: #6e7681;
+    text-align: right;
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    user-select: none;
+    overflow: hidden;
+    background: #1e1e1e;
+    white-space: pre;
+    border-right: 1px solid #2b2b2b;
+  }
+  .code-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 300px;
+    background: #1e1e1e;
+  }
+  .highlight {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 12px 14px;
+    pointer-events: none;
+    overflow: hidden;
+    white-space: pre;
+    tab-size: 4;
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #d4d4d4;
+    background: transparent;
+  }
+  .highlight code { font: inherit; white-space: inherit; }
+  .highlight .tok-kw { color: #569cd6; }
+  .highlight .tok-ty { color: #4ec9b0; }
+  .highlight .tok-str { color: #ce9178; }
+  .highlight .tok-num { color: #b5cea8; }
+  .highlight .tok-com { color: #6a9955; }
+  .highlight .tok-pre { color: #c586c0; }
+  .highlight .tok-fn { color: #dcdcaa; }
+  #code {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    resize: none;
+    border: 0;
+    outline: 0;
+    padding: 12px 14px;
+    background: transparent;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: #ffffff;
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    tab-size: 4;
+    white-space: pre;
+    overflow: auto;
+  }
+  #code::selection { background: rgba(38, 79, 120, .9); }
+  #code.composing { color: #d4d4d4; -webkit-text-fill-color: #d4d4d4; }
+  .hide-hl .highlight { visibility: hidden; }
+  .result { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 14px 16px; display: none; }
+  .result.show { display: block; }
+  .result-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+  .badge.ok { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+  .badge.no { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+  .badge.gray { background: #f1f5f9; color: var(--muted); border: 1px solid var(--line); }
+  .case { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; overflow: hidden; }
+  .case-header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f8fafc; font-size: 13px; cursor: pointer; }
+  .case-header .icon { font-weight: 700; }
+  .case.pass .case-header .icon { color: var(--green); }
+  .case.fail .case-header .icon { color: var(--red); }
+  .case.pass .case-header { background: #f0fdf4; }
+  .case.fail .case-header { background: #fef2f2; }
+  .case-body { padding: 10px 12px; }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kv .sample-label { margin-bottom: 3px; }
+  .msg { background: var(--red-soft); border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; font-family: Consolas, "Courier New", monospace; font-size: 12.5px; }
+  .right { padding: 14px; position: sticky; top: 14px; }
+  .right h3 { font-size: 13px; margin: 0 0 10px; }
+  .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .nav-btn { position: relative; padding: 8px 0; font-weight: 600; font-size: 13px; }
+  .nav-btn.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .nav-btn .mark { position: absolute; top: 4px; right: 5px; width: 7px; height: 7px; border-radius: 50%; display: none; }
+  .nav-btn[data-state="pass"] .mark { display: block; background: var(--green); }
+  .nav-btn[data-state="fail"] .mark { display: block; background: var(--red); }
+  .nav-btn .fav-mark { position: absolute; top: 1px; left: 4px; font-size: 10px; line-height: 1; color: #f59e0b; display: none; }
+  .nav-btn.fav .fav-mark { display: block; }
+  .legend { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12px; line-height: 1.9; }
+  .legend .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #fff;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    .side, .right { position: static; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a href="/">← 总入口</a><span id="brand-main">指针与字符串 · 编程题练习</span> <small id="brand-sub"></small></div>
+  <div class="right"><span class="dot"></span><span id="compiler-label">编译器：加载中…</span></div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <h2 id="set-heading">加载中…</h2>
+    <dl>
+      <dt>题目范围</dt>
+      <dd id="set-range">—</dd>
+      <dt>题量</dt>
+      <dd id="set-count">—</dd>
+      <dt>满分</dt>
+      <dd id="set-points">—</dd>
+    </dl>
+  </aside>
+
+  <main class="main-wrap">
+    <section class="main-panel statement" id="problem-panel">
+      <div class="problem-head">
+        <h1 id="p-title">加载中…</h1>
+        <span class="pts" id="p-points"></span>
+        <button id="fav-btn" class="fav-btn" type="button">☆ 收藏</button>
+      </div>
+      <div id="p-desc"></div>
+      <div class="sec-title">输入格式</div>
+      <div id="p-input"></div>
+      <div class="sec-title">输出格式</div>
+      <div id="p-output"></div>
+      <div class="sec-title">输入输出样例</div>
+      <div class="samples" id="p-samples"></div>
+    </section>
+
+    <section class="editor-panel">
+      <div class="editor-bar">
+        <div class="title">提交代码</div>
+        <button id="format-btn" title="格式化代码">格式化</button>
+        <button id="save-btn">保存</button>
+        <button id="submit-btn" class="primary">提交</button>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter">1</div>
+        <div class="code-wrap" id="code-wrap">
+          <pre class="highlight" id="hl" aria-hidden="true"><code id="hl-code"></code></pre>
+          <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="result" id="result"></section>
+  </main>
+
+  <aside class="right">
+    <h3>题目导航</h3>
+    <div class="nav-grid" id="nav"></div>
+    <div class="legend">
+      <div><span class="sw" style="background:#16a34a"></span>已通过</div>
+      <div><span class="sw" style="background:#dc2626"></span>未通过</div>
+      <div><span class="sw" style="background:#cbd5e1"></span>未提交</div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_PREFIX = "dsh-practice-code-";
+  const STATUS_STORAGE_KEY = "dsh-practice-statuses";
+  const FAVORITES_STORAGE_KEY = "dsh-practice-favorites";
+  const LEGACY_CURRENT_STORAGE_KEY = "dsh-practice-current";
+  const state = {
+    setId: "exam",
+    setInfo: null,
+    problems: [],
+    current: null,
+    codes: {},
+    statuses: {},
+    favorites: new Set(),
+  };
+
+  function currentStorageKey() {
+    return "dsh-practice-current-" + state.setId;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t.__timer);
+    t.__timer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  function templateFor(id) {
+    return "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    /* 在这里写你的代码 */\n    return 0;\n}\n";
+  }
+
+  const CTRL_KW = new Set(["if", "else", "for", "while", "do", "switch", "case", "break", "continue", "return", "goto", "default"]);
+  const TYPE_KW = new Set(["char", "const", "double", "enum", "float", "int", "long", "short", "signed", "static", "struct", "union", "unsigned", "void", "volatile", "typedef", "extern", "register", "inline", "restrict", "size_t", "FILE", "bool", "sizeof"]);
+  const CONST_KW = new Set(["NULL", "EOF", "true", "false"]);
+
+  /* 简易 C 语法高亮（注释/预处理/字符串/数字/关键字/类型/函数名） */
+  function highlightC(src) {
+    let out = "";
+    let i = 0;
+    const n = src.length;
+    let bol = true;
+    while (i < n) {
+      const c = src[i], nxt = src[i + 1];
+      if (c === "\n") { out += "\n"; i++; bol = true; continue; }
+      if (c === " " || c === "\t" || c === "\r") { out += c; i++; continue; }
+      if (c === "/" && nxt === "*") {
+        let j = src.indexOf("*/", i + 2);
+        j = j === -1 ? n : j + 2;
+        out += '<span class="tok-com">' + esc(src.slice(i, j)) + "</span>";
+        i = j; bol = false; continue;
+      }
+      if (c === "/" && nxt === "/") {
+        let j = src.indexOf("\n", i);
+        if (j === -1) j = n;
+        out += '<span class="tok-com">' + esc(src.slice(i, j)) + "</span>";
+        i = j; continue;
+      }
+      if (bol && c === "#") {
+        let j = src.indexOf("\n", i);
+        if (j === -1) j = n;
+        out += '<span class="tok-pre">' + esc(src.slice(i, j)) + "</span>";
+        i = j; continue;
+      }
+      if (c === "\"" || c === "'") {
+        let j = i + 1;
+        while (j < n) {
+          if (src[j] === "\\") { j += 2; continue; }
+          if (src[j] === c) { j++; break; }
+          if (src[j] === "\n") break;
+          j++;
+        }
+        out += '<span class="tok-str">' + esc(src.slice(i, j)) + "</span>";
+        i = j; bol = false; continue;
+      }
+      if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(nxt || ""))) {
+        let j = i + 1;
+        while (j < n && /[0-9a-fA-FxX.ulsUL]/.test(src[j])) j++;
+        out += '<span class="tok-num">' + esc(src.slice(i, j)) + "</span>";
+        i = j; bol = false; continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i + 1;
+        while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
+        const word = src.slice(i, j);
+        let k = j;
+        while (k < n && (src[k] === " " || src[k] === "\t")) k++;
+        let cls = "";
+        if (CTRL_KW.has(word)) cls = "tok-kw";
+        else if (TYPE_KW.has(word)) cls = "tok-ty";
+        else if (CONST_KW.has(word)) cls = "tok-num";
+        else if (src[k] === "(") cls = "tok-fn";
+        out += cls ? '<span class="' + cls + '">' + esc(word) + "</span>" : esc(word);
+        i = j; bol = false; continue;
+      }
+      out += esc(c);
+      bol = false;
+      i++;
+    }
+    return out;
+  }
+
+  function updateGutter() {
+    const ta = $("code");
+    const lines = ta.value.split("\n").length;
+    let s = "";
+    for (let i = 1; i <= lines; i++) s += i + "\n";
+    $("gutter").textContent = s;
+    $("hl-code").innerHTML = highlightC(ta.value);
+    const cs = getComputedStyle(ta);
+    const lh = parseFloat(cs.lineHeight) || 20.15;
+    const padT = parseFloat(cs.paddingTop) || 12;
+    const padB = parseFloat(cs.paddingBottom) || 12;
+    const h = Math.max(300, Math.ceil(lines * lh + padT + padB));
+    $("code-wrap").style.height = h + "px";
+    $("hl").scrollTop = ta.scrollTop;
+    $("hl").scrollLeft = ta.scrollLeft;
+    $("gutter").scrollTop = ta.scrollTop;
+  }
+
+  function setCode(value) {
+    const ta = $("code");
+    ta.value = value;
+    updateGutter();
+  }
+
+  function currentCode() {
+    return $("code").value;
+  }
+
+  function persistDraft() {
+    if (!state.current) return;
+    try { localStorage.setItem(STORAGE_PREFIX + state.current.id, currentCode()); } catch (e) { /* ignore */ }
+  }
+
+  function loadStatuses() {
+    try {
+      const raw = localStorage.getItem(STATUS_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+      for (const id of Object.keys(saved)) {
+        if (saved[id] === "pass" || saved[id] === "fail") state.statuses[id] = saved[id];
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function persistStatuses() {
+    try { localStorage.setItem(STATUS_STORAGE_KEY, JSON.stringify(state.statuses)); } catch (e) { /* ignore */ }
+  }
+
+  function loadFavorites() {
+    try {
+      const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved)) return;
+      for (const id of saved) {
+        if (typeof id === "string") state.favorites.add(id);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function persistFavorites() {
+    try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify([...state.favorites])); } catch (e) { /* ignore */ }
+  }
+
+  function updateFavButton() {
+    const btn = $("fav-btn");
+    const on = !!(state.current && state.favorites.has(state.current.id));
+    btn.classList.toggle("on", on);
+    btn.textContent = on ? "★ 已收藏" : "☆ 收藏";
+    btn.title = on ? "取消收藏" : "收藏这道题";
+  }
+
+  function toggleFavorite() {
+    if (!state.current) return;
+    const id = state.current.id;
+    if (state.favorites.has(id)) {
+      state.favorites.delete(id);
+      toast("已取消收藏");
+    } else {
+      state.favorites.add(id);
+      toast("已收藏");
+    }
+    persistFavorites();
+    updateFavButton();
+    renderNav();
+  }
+
+  function renderNav() {
+    const nav = $("nav");
+    nav.innerHTML = "";
+    for (const p of state.problems) {
+      const b = document.createElement("button");
+      b.className = "nav-btn" + (state.current && state.current.id === p.id ? " active" : "") + (state.favorites.has(p.id) ? " fav" : "");
+      b.dataset.id = p.id;
+      b.dataset.state = state.statuses[p.id] || "todo";
+      b.innerHTML = '<span class="fav-mark">★</span>' + esc(p.nav || p.id) + '<span class="mark"></span>';
+      b.title = p.title;
+      b.addEventListener("click", () => selectProblem(p.id));
+      nav.appendChild(b);
+    }
+  }
+
+  function renderStatement(p) {
+    $("p-title").textContent = p.id + ". " + p.title;
+    $("p-points").textContent = p.points + " 分";
+    updateFavButton();
+    $("p-desc").innerHTML = "<p>" + esc(p.desc) + "</p>";
+    $("p-input").innerHTML = "<ul>" + p.inputFmt.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    $("p-output").innerHTML = "<ul>" + p.outputFmt.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>";
+    const samples = $("p-samples");
+    samples.innerHTML = "";
+    p.samples.forEach((s, i) => {
+      const wrap = document.createElement("div");
+      const label = p.samples.length > 1 ? "输入样例 " + (i + 1) : "输入样例";
+      const label2 = p.samples.length > 1 ? "输出样例 " + (i + 1) : "输出样例";
+      wrap.innerHTML =
+        '<div class="sample-label">' + label + '</div><pre class="plain">' + esc(s.input) + "</pre>" +
+        '<div class="sample-label" style="margin-top:8px">' + label2 + '</div><pre class="plain">' + esc(s.output) + "</pre>";
+      samples.appendChild(wrap);
+    });
+    $("result").classList.remove("show");
+    $("result").innerHTML = "";
+  }
+
+  async function selectProblem(id) {
+    const p = state.problems.find((x) => x.id === id);
+    if (!p) return;
+    state.current = p;
+    try { localStorage.setItem(currentStorageKey(), id); } catch (e) { /* ignore */ }
+    renderNav();
+    renderStatement(p);
+    let code = state.codes[id];
+    if (code == null) {
+      try {
+        const local = localStorage.getItem(STORAGE_PREFIX + id);
+        if (local != null) {
+          code = local;
+        } else {
+          const res = await fetch("/api/code?id=" + encodeURIComponent(id));
+          const data = await res.json();
+          code = data.code && data.code.trim() ? data.code : templateFor(id);
+        }
+      } catch (e) {
+        code = templateFor(id);
+      }
+      state.codes[id] = code;
+    }
+    setCode(code);
+  }
+
+  function renderSetInfo() {
+    const info = state.setInfo;
+    if (!info) return;
+    $("brand-sub").textContent = info.short;
+    $("set-heading").innerHTML = info.title.split(" · ").map(esc).join("<br>");
+    $("set-range").textContent = info.range;
+    $("set-count").textContent = info.count + " 题";
+    $("set-points").textContent = info.points + " 分";
+  }
+
+  async function save() {
+    if (!state.current) return;
+    const id = state.current.id;
+    const code = currentCode();
+    state.codes[id] = code;
+    try {
+      const res = await fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, code }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "保存失败");
+      toast("已保存（题 " + id + "）");
+    } catch (e) {
+      toast("保存失败：" + e.message);
+    }
+  }
+
+  const EXIT_HINTS = {
+    0: "程序正常退出",
+    3: "程序调用了 abort() 异常终止：常见于 assert 断言失败、运行时库检测到严重错误",
+    3221225477: "访问冲突（0xC0000005）：读写非法地址，常见于空指针/野指针解引用、数组越界、使用已释放内存、写入只读字符串常量",
+    3221226505: "栈缓冲区溢出/快速失败（0xC0000409）：常见于缓冲区写越界（如 gets/strcpy 目标数组太小）、指针未初始化导致写入随机地址并破坏运行库栈结构",
+    3221225725: "栈溢出（0xC00000FD）：函数递归太深，或函数内局部数组/变量太大（大数组应放全局/static 或 malloc）",
+    3221225620: "整数除以零（0xC0000094）：检查 / 和 % 的右操作数是否可能为 0",
+    3221225621: "整数溢出（0xC0000095）",
+    3221225622: "特权指令异常（0xC0000096）：通常是未定义行为或栈被破坏导致执行了非法指令",
+    3221225501: "非法指令（0xC000001D）：常见于未定义行为导致栈被写坏、返回地址受损，或调用了空的函数指针",
+    3221226356: "堆内存损坏（0xC0000374）：对 malloc 的内存越界写、重复 free、释放后继续使用",
+    3221225612: "数组下标越界（0xC000008C）：用下标访问了超出数组范围的位置",
+    3221225786: "程序被 Ctrl+C 或外部中断终止（0xC000013A）",
+    3221225781: "找不到运行库 DLL（0xC0000135）：运行环境缺少 VC 运行库",
+    3221225785: "找不到入口点（0xC0000139）：DLL 版本不匹配",
+    3221225595: "程序映像格式错误（0xC000007B）：通常与运行环境/架构不匹配有关",
+    3221225794: "DLL 初始化失败（0xC0000142）",
+    3221226528: "断言失败（0xC0000420）：程序触发了 assert",
+    3221227010: "快速失败异常（0xC0000602）：进程被运行库强制终止",
+    3221225495: "内存不足（0xC0000017）：申请的内存太大，或 malloc 前未做大小检查",
+    3221225485: "无效参数（0xC000000D）：把非法参数传给系统调用/库函数（如 scanf 格式与参数不匹配、strcpy 收到 NULL）",
+    3221225480: "无效句柄（0xC0000008）",
+    3221225506: "访问被拒绝（0xC0000022）",
+  };
+
+  function exitExplain(code) {
+    if (code == null) return "未知退出码";
+    const u = code >>> 0;
+    const hex = "0x" + u.toString(16).toUpperCase();
+    if (EXIT_HINTS[u]) return "退出码 " + hex + "：" + EXIT_HINTS[u];
+    if (u >= 0xC0000000) return "退出码 " + hex + "：程序异常终止（系统异常），常见原因是崩溃、指针/数组越界或栈溢出";
+    if (code > 0) return "退出码 " + code + "：程序以非 0 状态结束（main 里 return 了非 0，或运行库报告了错误）";
+    return "进程被信号终止（退出码 " + code + "）";
+  }
+
+  function compileHints(msg) {
+    const rules = [
+      [/\bundeclared\b/i, "使用了未声明的变量或函数：检查拼写（区分大小写）、是否漏了 #include、是否先声明后使用"],
+      [/implicit declaration of function/i, "函数未先声明：检查函数名拼写，或把函数原型/定义写在调用之前，并确认头文件已包含"],
+      [/undefined reference to/i, "链接失败：函数或全局变量只有声明没有定义，检查函数名拼写、是否实现了该函数"],
+      [/redefinition of/i, "重复定义：同一变量或函数被定义了多次（检查是否复制粘贴重复了函数，或全局变量在头文件中定义）"],
+      [/expected [';')}]|expected '=' |stray |missing terminating|unterminated/i, "语法错误：常见原因是少了分号、括号/花括号不匹配、关键字拼错、字符串或字符字面量没闭合"],
+      [/too (few|many) arguments/i, "函数调用实参个数不符：对照函数原型检查参数个数"],
+      [/incompatible type/i, "类型不匹配：常见于把普通值/字符串常量赋给指针或 char 数组，注意 * 与 &、数组名与地址的区别"],
+      [/variable-sized object may not be initialized/i, "变长数组不能在定义时初始化（int a[n] = {...} 是非法的）：先声明 int a[n]; 再逐个赋值"],
+      [/variably modified/i, "变长数组类型只能用于函数内的自动变量：不能作为全局变量或结构体成员"],
+      [/\bC2065\b|undeclared identifier|use of undeclared identifier/i, "使用了未声明的变量或函数：检查拼写（区分大小写）、是否漏了 #include、是否先声明后使用"],
+      [/\bC3861\b/, "找不到函数（C3861）：检查函数名拼写、头文件是否包含、自定义函数是否在调用前有原型"],
+      [/\bC2146\b|\bC2143\b|\bC2059\b|\bC2061\b|\bsyntax error\b/i, "语法错误：常见原因是少了分号、括号/花括号不匹配、关键字拼错、字符串或字符字面量没闭合"],
+      [/\bC1075\b|\bC1004\b/, "文件或函数意外结束：大括号 { } 不匹配，缺少右大括号"],
+      [/\bC1083\b/, "找不到头文件：检查 include 拼写，或用了非标准头文件（如 conio.h）"],
+      [/\bC2106\b/, "赋值号左边不是可修改的左值：数组名、字符串常量、函数返回值不能直接赋值"],
+      [/\bC2082\b|\bC2084\b|\bLNK2005\b/, "重复定义：同一变量或函数被定义了多次（检查是否复制粘贴重复了函数，或全局变量在头文件中定义）"],
+      [/\bLNK2019\b|\bLNK1120\b/, "链接失败：函数/变量只有声明没有定义，或函数名拼写不一致、调用了未实现的函数"],
+      [/\bC4996\b/, "使用了不安全的库函数（gets/scanf/strcpy 等）：改用 fgets/scanf 宽度限制等更安全的写法"],
+      [/\bC2133\b|\bC2057\b/, "数组大小必须是编译期常量：当前编译器不支持在此处使用变长数组，改用 #define 或固定常量，或改用 malloc"],
+      [/\bC2109\b/, "下标运算符用在了非数组/非指针类型上：检查变量是否真的声明成了指针或数组"],
+      [/\bC2064\b/, "调用了不是函数的东西：检查是否把变量加上了括号，或变量名与函数名冲突"],
+      [/\bC2198\b/, "函数调用参数太少"],
+      [/\bC2660\b/, "函数调用参数太多或个数不符：对照函数原型检查实参个数和类型"],
+      [/\bC2440\b/, "类型不匹配：常见于把普通值/字符串常量赋给指针或 char 数组，注意 * 与 &、数组名与地址的区别"],
+      [/\bC4700\b/, "使用了未初始化的局部变量：使用前先赋值（如 int x = 0;），尤其是指针变量"],
+      [/\bC4013\b/, "调用了未声明返回类型的函数（隐式 int），编译器会按 int 处理：先写函数原型"],
+      [/\bC4716\b|\bC4033\b/, "非 void 函数没有 return 语句：确保所有分支都有返回值"],
+      [/\bC4018\b/, "有符号数与无符号数比较：例如 int i 与 strlen() 的返回值比较，建议把 i 声明为 int 并做合适转换"],
+      [/\bC4244\b/, "可能丢失数据的类型转换（如 double 赋给 int）：确认是否真的需要转换"],
+      [/\bC4101\b/, "定义了但没有使用的局部变量：检查变量名是否拼错，或删掉多余变量"],
+    ];
+    const out = [];
+    for (const [re, hint] of rules) {
+      if (re.test(msg) && !out.includes(hint)) out.push(hint);
+    }
+    return out;
+  }
+
+  function stderrHint(err) {
+    const s = String(err || "");
+    const hints = [];
+    if (/assertion failed|Expression:|断言失败/i.test(s)) hints.push("触发了 assert 断言：检查断言条件是否本应成立，以及越界/空指针是否破坏了数据");
+    if (/stack overflow|栈溢出/i.test(s)) hints.push("栈空间不足：减少递归深度，或把大数组改为全局/static/堆上分配");
+    if (/heap|pointer/i.test(s) && /corrupt|invalid|bad/i.test(s)) hints.push("堆或指针操作异常：检查 malloc/free 是否配对、是否释放后继续使用、是否越界写堆内存");
+    if (/access violation|0xC0000005/i.test(s)) hints.push("访问冲突：检查空指针、野指针和数组越界");
+    if (/divide|zero/i.test(s)) hints.push("除数可能为 0");
+    return hints.length ? "提示：" + hints.join("；") : "";
+  }
+
+  function outputHint(expected, actual) {
+    const norm = (s) => String(s || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n+$/, "");
+    const e = norm(expected), a = norm(actual);
+    if (a === "") return "程序正常结束但没有输出任何内容：检查 printf 是否执行到（是否被条件分支跳过）、是否输出到了 stderr、是否忘了包含 stdio.h。";
+    const el = e.split("\n"), al = a.split("\n");
+    for (let i = 0; i < Math.max(el.length, al.length); i++) {
+      const x = i < el.length ? el[i] : "<没有这一行>";
+      const y = i < al.length ? al[i] : "<没有这一行>";
+      if (x !== y) {
+        let j = 0;
+        const m = Math.min(x.length, y.length);
+        while (j < m && x[j] === y[j]) j++;
+        const px = j < x.length ? x[j] : "<行尾>";
+        const py = j < y.length ? y[j] : "<行尾>";
+        return "输出与期望不一致：第一个差异在第 " + (i + 1) + " 行第 " + (j + 1) + " 个字符，期望 " + JSON.stringify(px) + "，实际 " + JSON.stringify(py) + "（期望共 " + el.length + " 行，实际共 " + al.length + " 行）。行尾空格会被自动忽略，但行内空格、大小写、标点需要完全一致。";
+      }
+    }
+    return "输出与期望不一致：请比较上面的期望输出和实际输出（注意多余的空行/空格/大小写）。";
+  }
+
+  function explainCase(c) {
+    const lines = [];
+    if (c.timedOut) {
+      lines.push("运行超过 5 秒被终止：常见原因有死循环（循环条件或循环变量没更新）、scanf 想继续读输入但输入已结束、递归缺少终止条件。");
+    } else if (c.exitCode !== 0) {
+      lines.push(exitExplain(c.exitCode));
+    }
+    if (c.stderr && c.stderr.trim()) {
+      lines.push("程序有 stderr 输出：" + c.stderr.trim());
+      const sh = stderrHint(c.stderr);
+      if (sh) lines.push(sh);
+    }
+    if (!c.timedOut && c.exitCode === 0 && !c.ok) lines.push(outputHint(c.expected, c.actual));
+    if (!lines.length) lines.push(c.ok ? "输出与期望完全一致" : "输出与期望不一致");
+    return lines.join("\n");
+  }
+
+  function makeLabel(text, marginTop) {
+    const d = document.createElement("div");
+    d.className = "sample-label";
+    d.textContent = text;
+    if (marginTop) d.style.marginTop = marginTop;
+    return d;
+  }
+
+  function renderResult(id, data) {
+    const box = $("result");
+    box.classList.add("show");
+    box.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "result-head";
+    if (data.compileError) {
+      head.innerHTML = '<span class="badge no">编译失败</span><span style="color:var(--muted);font-size:12px">题 ' + esc(id) + ' · 未生成可执行文件</span>';
+      box.appendChild(head);
+      const hints = compileHints(data.compileError);
+      if (hints.length) {
+        const h = document.createElement("div");
+        h.className = "msg";
+        h.style.background = "#fffbeb";
+        h.style.borderColor = "#fde68a";
+        h.style.color = "#92400e";
+        h.textContent = "可能的原因：\n" + hints.map((x, i) => (i + 1) + ". " + x).join("\n");
+        box.appendChild(h);
+        box.appendChild(makeLabel("编译器原始输出", "12px"));
+      }
+      const msg = document.createElement("div");
+      msg.className = "msg";
+      msg.textContent = data.compileError;
+      box.appendChild(msg);
+      return;
+    }
+    const allOk = data.ok;
+    const passed = data.cases.filter((c) => c.ok).length;
+    head.innerHTML =
+      '<span class="badge ' + (allOk ? "ok" : "no") + '">' + (allOk ? "通过" : "未通过") + "</span>" +
+      '<span style="color:var(--muted);font-size:12px">题 ' + esc(id) + ' · 通过 ' + passed + "/" + data.cases.length + " 组测试点（点击标题可折叠）</span>";
+    box.appendChild(head);
+    if (allOk) {
+      const ok = document.createElement("div");
+      ok.className = "msg";
+      ok.style.background = "var(--green-soft)";
+      ok.style.borderColor = "#bbf7d0";
+      ok.style.color = "#166534";
+      ok.textContent = "全部 " + data.cases.length + " 组测试点通过，恭喜！下面列出每组测试点的输入、期望输出和实际输出：";
+      box.appendChild(ok);
+    }
+    data.cases.forEach((c) => {
+      const item = document.createElement("div");
+      item.className = "case " + (c.ok ? "pass" : "fail");
+      const header = document.createElement("div");
+      header.className = "case-header";
+      header.title = "点击折叠/展开";
+      header.innerHTML =
+        '<span class="icon">' + (c.ok ? "✓" : "✗") + "</span><span>" +
+        (c.ok ? "通过" : (c.timedOut ? "运行超时" : "未通过")) + " · " + esc(c.name) + "</span>";
+      item.appendChild(header);
+      const body = document.createElement("div");
+      body.className = "case-body";
+      const kv = document.createElement("div");
+      kv.className = "kv";
+      kv.innerHTML =
+        '<div><div class="sample-label">输入</div><pre class="plain">' + esc(c.input) + "</pre></div>" +
+        '<div><div class="sample-label">期望输出</div><pre class="plain">' + esc(c.expected) + "</pre></div>" +
+        '<div><div class="sample-label">实际输出</div><pre class="plain">' + esc(c.actual) + "</pre></div>" +
+        '<div><div class="sample-label">说明</div><pre class="plain">' + esc(explainCase(c)) + "</pre></div>";
+      body.appendChild(kv);
+      item.appendChild(body);
+      header.addEventListener("click", () => {
+        body.style.display = body.style.display === "none" ? "" : "none";
+      });
+      box.appendChild(item);
+    });
+  }
+
+  async function submit() {
+    if (!state.current) return;
+    const id = state.current.id;
+    const code = currentCode();
+    state.codes[id] = code;
+    const btn = $("submit-btn");
+    const saveBtn = $("save-btn");
+    btn.disabled = true;
+    saveBtn.disabled = true;
+    btn.textContent = "编译运行中…";
+    const box = $("result");
+    box.classList.add("show");
+    box.innerHTML = '<div class="result-head"><span class="badge gray">编译运行中…</span><span style="color:var(--muted);font-size:12px">正在用本机编译器编译并运行全部测试点</span></div>';
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, code }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "提交失败");
+      state.statuses[id] = data.ok ? "pass" : "fail";
+      persistStatuses();
+      renderNav();
+      renderResult(id, data);
+    } catch (e) {
+      box.classList.add("show");
+      box.innerHTML = '<div class="result-head"><span class="badge no">提交失败</span></div><div class="msg">' + esc(e.message) + "</div>";
+    } finally {
+      btn.disabled = false;
+      saveBtn.disabled = false;
+      btn.textContent = "提交";
+    }
+  }
+
+  function replaceRange(start, end, text, caretStart, caretEnd) {
+    const ta = $("code");
+    const v = ta.value;
+    let usedExec = false;
+    try {
+      ta.focus();
+      ta.selectionStart = start;
+      ta.selectionEnd = end;
+      if (text !== "" && typeof document.execCommand === "function") {
+        usedExec = document.execCommand("insertText", false, text);
+      }
+    } catch (err) { usedExec = false; }
+    if (!usedExec) {
+      ta.value = v.slice(0, start) + text + v.slice(end);
+    }
+    const cs = caretStart == null ? start + text.length : caretStart;
+    const ce = caretEnd == null ? cs : caretEnd;
+    ta.selectionStart = cs;
+    ta.selectionEnd = ce;
+    updateGutter();
+    persistDraft();
+  }
+
+  const PAIRS = { "(": ")", "[": "]", "{": "}", "\"": "\"", "'": "'" };
+  const CLOSERS = { ")": "(", "]": "[", "}": "{" };
+
+  /* 扫描光标前的文本，统计花括号/圆括号层级，并识别字符串、字符、注释 */
+  function scanState(text, pos) {
+    let brace = 0, paren = 0, inStr = "", inBlock = false, inLine = false;
+    let i = 0;
+    while (i < pos) {
+      const c = text[i], n = text[i + 1];
+      if (inBlock) {
+        if (c === "*" && n === "/") { inBlock = false; i += 2; continue; }
+        i++; continue;
+      }
+      if (inLine) { if (c === "\n") inLine = false; i++; continue; }
+      if (inStr) {
+        if (c === "\\") { i += 2; continue; }
+        if (c === inStr) inStr = "";
+        i++; continue;
+      }
+      if (c === "/" && n === "*") { inBlock = true; i += 2; continue; }
+      if (c === "/" && n === "/") { inLine = true; i += 2; continue; }
+      if (c === "\"") { inStr = "\""; i++; continue; }
+      if (c === "'") { inStr = "'"; i++; continue; }
+      if (c === "{") brace++;
+      else if (c === "}") brace = Math.max(0, brace - 1);
+      else if (c === "(") paren++;
+      else if (c === ")") paren = Math.max(0, paren - 1);
+      i++;
+    }
+    return { brace, paren, inStr, inBlock, inLine };
+  }
+
+  function lineStartOf(text, pos) {
+    return text.lastIndexOf("\n", pos - 1) + 1;
+  }
+
+  /* 输入左括号/引号：自动补全右括号，并把光标放在中间；选中文字时包裹选区 */
+  function handlePair(open) {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const close = PAIRS[open];
+    if (s !== e) {
+      replaceRange(s, e, open + v.slice(s, e) + close, s + 1, e + 1);
+      return;
+    }
+    if ((open === "\"" || open === "'") && v[s] === close) {
+      ta.selectionStart = ta.selectionEnd = s + 1;
+      return;
+    }
+    replaceRange(s, e, open + close, s + 1, s + 1);
+  }
+
+  /* 输入右括号：若光标后已有同字符则跳过；行首输入 } 时自动减少缩进 */
+  function handleCloser(key) {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    if (s !== e) { replaceRange(s, e, key, s + 1, s + 1); return; }
+    if (v[s] === key) { ta.selectionStart = ta.selectionEnd = s + 1; return; }
+    if (key === "}") {
+      const lineStart = lineStartOf(v, s);
+      const before = v.slice(lineStart, s);
+      if (/^[ \t]*$/.test(before)) {
+        const st = scanState(v, s);
+        const ind = "    ".repeat(Math.max(0, st.brace - 1));
+        const newLine = ind + "}";
+        replaceRange(lineStart, s, newLine, lineStart + newLine.length, lineStart + newLine.length);
+        return;
+      }
+    }
+    replaceRange(s, e, key, s + 1, s + 1);
+  }
+
+  /* 回车：自动缩进。行尾是 { 时加深一级；若下行是 } 则把 } 放回原层级；
+     行尾是 if/for/while/switch/else 等控制语句时，下一行先缩进一级（与 VS 一致） */
+  function handleEnter() {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    const lineStart = lineStartOf(v, s);
+    const before = v.slice(lineStart, s);
+    const st = scanState(v, s);
+    const prevCode = before.replace(/\s+$/, "");
+    const prevChar = prevCode.slice(-1);
+    const curLineIdx = (v.slice(0, lineStart).match(/\n/g) || []).length;
+    if (prevChar === "{") {
+      const inner = "    ".repeat(Math.max(0, st.brace));
+      const outer = "    ".repeat(Math.max(0, st.brace - 1));
+      const rest = v.slice(s).replace(/^[ \t]*/, "");
+      if (rest.startsWith("}")) {
+        const ins = "\n" + inner + "\n" + outer;
+        replaceRange(s, e, ins, s + 1 + inner.length, s + 1 + inner.length);
+      } else {
+        const ins = "\n" + inner;
+        replaceRange(s, e, ins, s + ins.length, s + ins.length);
+      }
+      scheduleLineFormat(curLineIdx);
+      return;
+    }
+    let extra = 0;
+    const prevTrim = prevCode.trim();
+    const atLineEnd = /^[ \t]*$/.test(v.slice(s, v.indexOf("\n", s) === -1 ? v.length : v.indexOf("\n", s)));
+    if (atLineEnd && (/^(if|for|while|switch)\b.*\)$/.test(prevTrim) ||
+        /^else\s+if\b.*\)$/.test(prevTrim) ||
+        prevTrim === "else" || prevTrim === "do")) {
+      extra = 1;
+    }
+    const indent = "    ".repeat(Math.max(0, st.brace + extra));
+    const ins = "\n" + indent;
+    replaceRange(s, e, ins, s + ins.length, s + ins.length);
+    if (prevChar === "}") scheduleLineFormat(curLineIdx);
+  }
+
+  /* 退格：若光标在行首缩进的 Tab 空格里，一次删掉当前这个 Tab（删到上一个 Tab 边界）；
+     否则若光标夹在一对自动补全的括号/引号中间，一次删掉两个 */
+  function indentTabBackspace() {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    if (s !== en || s === 0) return false;
+    const lineStart = lineStartOf(v, s);
+    const before = v.slice(lineStart, s);
+    if (!/^[ \t]*$/.test(before)) return false;
+    let indentEnd = lineStart;
+    while (indentEnd < v.length && (v[indentEnd] === " " || v[indentEnd] === "\t")) indentEnd++;
+    if (s > indentEnd) return false;
+    const col = s - lineStart;
+    if (col === 0) return false;
+    const target = Math.floor((col - 1) / TAB_WIDTH) * TAB_WIDTH;
+    if (target >= col) return false;
+    const from = lineStart + target;
+    replaceRange(from, s, "", from, from);
+    return true;
+  }
+
+  /* Delete：光标在行首缩进里时，一次删掉光标后当前这个 Tab */
+  function indentTabDelete() {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    if (s !== en) return false;
+    const lineStart = lineStartOf(v, s);
+    const before = v.slice(lineStart, s);
+    if (!/^[ \t]*$/.test(before)) return false;
+    let indentEnd = lineStart;
+    while (indentEnd < v.length && (v[indentEnd] === " " || v[indentEnd] === "\t")) indentEnd++;
+    if (s >= indentEnd) return false;
+    const col = s - lineStart;
+    const indentLen = indentEnd - lineStart;
+    const target = Math.min((Math.floor(col / TAB_WIDTH) + 1) * TAB_WIDTH, indentLen);
+    if (target <= col) return false;
+    replaceRange(s, lineStart + target, "", s, s);
+    return true;
+  }
+
+  function handleBackspace(e) {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    if (s !== en || s === 0) return false;
+    const before = v[s - 1], after = v[s];
+    if (PAIRS[before] && PAIRS[before] === after) {
+      e.preventDefault();
+      replaceRange(s - 1, s + 1, "", s - 1, s - 1);
+      return true;
+    }
+    return false;
+  }
+
+  function handleTab(e) {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    e.preventDefault();
+    if (e.shiftKey) {
+      const lineStart = lineStartOf(v, s);
+      const m = v.slice(lineStart, s).match(/^ {1,4}/);
+      if (m) {
+        replaceRange(lineStart, lineStart + m[0].length, "",
+          Math.max(lineStart, s - m[0].length), Math.max(lineStart, en - m[0].length));
+      }
+      return;
+    }
+    if (s === en) {
+      replaceRange(s, en, "    ", s + 4, s + 4);
+      return;
+    }
+    const startLine = lineStartOf(v, s);
+    const seg = v.slice(startLine, en);
+    const newSeg = seg.split("\n").map((l) => "    " + l).join("\n");
+    replaceRange(startLine, en, newSeg, startLine, startLine + newSeg.length);
+  }
+
+  /* 方向键按 Tab 停靠点移动：光标在行首缩进（若干整 Tab 空格）内部时，
+     一次跳到相邻的整 Tab 边界；在整 Tab 边界上按箭头跳到下一个 Tab 边界 */
+  const TAB_WIDTH = 4;
+  function jumpIndentTab(dir) {
+    const ta = $("code");
+    const v = ta.value;
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    if (s !== e) return false;
+    const lineStart = lineStartOf(v, s);
+    let indentEnd = lineStart;
+    while (indentEnd < v.length && (v[indentEnd] === " " || v[indentEnd] === "\t")) indentEnd++;
+    const indentLen = indentEnd - lineStart;
+    if (indentLen === 0) return false;
+    if (s > indentEnd) return false;
+    if (!/^[ \t]*$/.test(v.slice(lineStart, s))) return false;
+    const col = s - lineStart;
+    let target;
+    if (dir > 0) {
+      if (col >= indentLen) return false;
+      target = Math.min((Math.floor(col / TAB_WIDTH) + 1) * TAB_WIDTH, indentLen);
+    } else {
+      if (col === 0) return false;
+      target = Math.max(Math.floor((col - 1) / TAB_WIDTH) * TAB_WIDTH, 0);
+      target = Math.min(target, indentLen);
+    }
+    if (target === col) return false;
+    const pos = lineStart + target;
+    ta.setSelectionRange(pos, pos);
+    return true;
+  }
+
+  /* 改写一行时，把光标列从旧行映射到新行（按非空白字符个数对齐） */
+  function mapColInLine(oldLine, newLine, oldCol) {
+    let nonSpace = 0;
+    for (let i = 0; i < oldCol && i < oldLine.length; i++) {
+      if (oldLine[i] !== " " && oldLine[i] !== "\t") nonSpace++;
+    }
+    if (nonSpace === 0) {
+      const lead = (newLine.match(/^[ \t]*/) || [""])[0].length;
+      return Math.min(oldCol, lead);
+    }
+    let cnt = 0;
+    for (let i = 0; i < newLine.length; i++) {
+      if (newLine[i] !== " " && newLine[i] !== "\t") {
+        cnt++;
+        if (cnt === nonSpace) return i + 1;
+      }
+    }
+    return newLine.length;
+  }
+
+  let pendingFormatLine = -1;
+  let pendingFormatTimer = null;
+
+  /* 输入语句结尾的分号（或 { / } 回车）后，尽快只格式化该行 */
+  function scheduleLineFormat(lineIdx) {
+    pendingFormatLine = lineIdx;
+    if (pendingFormatTimer) clearTimeout(pendingFormatTimer);
+    pendingFormatTimer = setTimeout(() => {
+      pendingFormatTimer = null;
+      const idx = pendingFormatLine;
+      pendingFormatLine = -1;
+      formatLine(idx);
+    }, 30);
+  }
+
+  async function formatLine(idx) {
+    const ta = $("code");
+    const v = ta.value;
+    const lines = v.split("\n");
+    if (idx < 0 || idx >= lines.length) return;
+    let data;
+    try {
+      const res = await fetch("/api/format", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: v, line: idx + 1 }),
+      });
+      data = await res.json();
+      if (!res.ok || !data.ok) return;
+    } catch (err) { return; }
+    const newLines = data.code.split("\n");
+    /* 找出真正发生变化的行区间（clang-format 可能把 { 换行，导致行数变化） */
+    let p = 0;
+    while (p < lines.length && p < newLines.length && lines[p] === newLines[p]) p++;
+    let q = 0;
+    while (q < lines.length - p && q < newLines.length - p && lines[lines.length - 1 - q] === newLines[newLines.length - 1 - q]) q++;
+    const oldChunk = lines.slice(p, lines.length - q);
+    const newChunk = newLines.slice(p, newLines.length - q);
+    const oldText = oldChunk.join("\n");
+    const newText = newChunk.join("\n");
+    if (oldText === newText) return;
+    /* 应用到当前文本：即使这期间敲了回车或在别处继续输入，只要被格式化的行没被改过就照样应用 */
+    const cur = ta.value;
+    const curLines = cur.split("\n");
+    if (p + oldChunk.length > curLines.length) return;
+    for (let i = 0; i < oldChunk.length; i++) {
+      if (curLines[p + i] !== oldChunk[i]) return; /* 这几行已被改动，放弃 */
+    }
+    let start = 0;
+    for (let i = 0; i < p; i++) start += curLines[i].length + 1;
+    const end = start + oldText.length;
+    const delta = newText.length - oldText.length;
+    const selS = ta.selectionStart, selE = ta.selectionEnd;
+    const mapPos = (abs) => {
+      if (abs <= start) return abs;
+      if (abs >= end) return abs + delta;
+      return start + Math.min(abs - start, newText.length);
+    };
+    replaceRange(start, end, newText, mapPos(selS), mapPos(selE));
+  }
+
+  function bindEditor() {
+    const ta = $("code");
+    ta.addEventListener("input", (e) => {
+      updateGutter();
+      persistDraft();
+      if (e && e.data === ";") {
+        const pos = ta.selectionStart;
+        const nl = ta.value.indexOf("\n", pos);
+        const rest = ta.value.slice(pos, nl === -1 ? ta.value.length : nl);
+        /* 只处理语句行尾的分号：for(...) 括号里的分号不触发；字符串/注释里也不触发 */
+        const st = scanState(ta.value, Math.max(0, pos - 1));
+        if (st.paren === 0 && !st.inStr && !st.inBlock && !st.inLine && /^[ \t]*$/.test(rest)) {
+          const before = ta.value.slice(0, Math.max(0, pos - 1));
+          const lineIdx = (before.match(/\n/g) || []).length;
+          scheduleLineFormat(lineIdx);
+        }
+      }
+    });
+    ta.addEventListener("scroll", () => {
+      $("gutter").scrollTop = ta.scrollTop;
+      $("hl").scrollTop = ta.scrollTop;
+      $("hl").scrollLeft = ta.scrollLeft;
+    });
+    ta.addEventListener("compositionstart", () => {
+      ta.classList.add("composing");
+      $("code-wrap").classList.add("hide-hl");
+    });
+    ta.addEventListener("compositionend", () => {
+      ta.classList.remove("composing");
+      $("code-wrap").classList.remove("hide-hl");
+      updateGutter();
+    });
+    ta.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        $("format-btn").click();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        save();
+        return;
+      }
+      if (e.key === "Tab") { handleTab(e); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.shiftKey) {
+        if (jumpIndentTab(e.key === "ArrowRight" ? 1 : -1)) { e.preventDefault(); return; }
+        return;
+      }
+      if (e.key === "Enter") { e.preventDefault(); handleEnter(); return; }
+      if (PAIRS[e.key]) { e.preventDefault(); handlePair(e.key); return; }
+      if (CLOSERS[e.key]) { e.preventDefault(); handleCloser(e.key); return; }
+      if (e.key === "Backspace") {
+        if (indentTabBackspace()) { e.preventDefault(); return; }
+        handleBackspace(e);
+        return;
+      }
+      if (e.key === "Delete") {
+        if (indentTabDelete()) { e.preventDefault(); }
+        return;
+      }
+    });
+  }
+
+  async function init() {
+    const params = new URLSearchParams(location.search);
+    state.setId = params.get("set") || "exam";
+    loadStatuses();
+    loadFavorites();
+    bindEditor();
+    $("fav-btn").addEventListener("click", toggleFavorite);
+    $("format-btn").addEventListener("click", async () => {
+      const btn = $("format-btn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/format", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: currentCode() }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "格式化失败");
+        setCode(data.code);
+        persistDraft();
+        toast("已格式化（clang-format · Microsoft 风格）");
+      } catch (e) {
+        toast("格式化失败：" + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    $("save-btn").addEventListener("click", save);
+    $("submit-btn").addEventListener("click", submit);
+    try {
+      const res = await fetch("/api/problems?set=" + encodeURIComponent(state.setId));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "加载题集失败");
+      state.problems = data.problems || [];
+      state.setInfo = data.set || null;
+      renderSetInfo();
+      $("compiler-label").textContent = data.compiler ? "编译器：" + data.compiler : "编译器：未找到";
+      if (!state.problems.length) {
+        $("p-title").textContent = "没有题目数据";
+        return;
+      }
+      let startId = state.problems[0].id;
+      try {
+        const requested = params.get("problem");
+        if (requested && state.problems.some((p) => p.id === requested)) {
+          startId = requested;
+        } else {
+          let savedId = localStorage.getItem(currentStorageKey());
+          if (!savedId && state.setId === "exam") savedId = localStorage.getItem(LEGACY_CURRENT_STORAGE_KEY);
+          if (savedId && state.problems.some((p) => p.id === savedId)) startId = savedId;
+        }
+      } catch (e) { /* ignore */ }
+      await selectProblem(startId);
+    } catch (e) {
+      $("p-title").textContent = "加载失败：" + e.message;
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

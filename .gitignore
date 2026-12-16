@@ -1,0 +1,7 @@
+node_modules/
+saved/
+solutions/
+_one.c
+*.log
+*.bat
+.DS_Store

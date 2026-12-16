@@ -1,0 +1,13 @@
+{
+  "name": "c-program-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "指针与字符串编程题练习与本地判题网站",
+  "scripts": {
+    "start": "node server.js",
+    "validate": "node validate_local.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
