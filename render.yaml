@@ -3,6 +3,7 @@ services:
     name: c-program-practice
     runtime: docker
     plan: free
+    region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /
