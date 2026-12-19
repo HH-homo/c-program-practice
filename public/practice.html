@@ -348,12 +348,110 @@
   const TYPE_KW = new Set(["char", "const", "double", "enum", "float", "int", "long", "short", "signed", "static", "struct", "union", "unsigned", "void", "volatile", "typedef", "extern", "register", "inline", "restrict", "size_t", "FILE", "bool", "sizeof"]);
   const CONST_KW = new Set(["NULL", "EOF", "true", "false"]);
 
+  /* 收集用户自定义的结构体/联合体/枚举名以及 typedef 类型名 */
+  function collectUserTypes(src) {
+    const types = new Set();
+    let i = 0;
+    const n = src.length;
+    let bol = true;
+    let pendingTag = false;
+    let typedefDepth = -1;
+    let braceDepth = 0;
+    let lastIdent = "";
+    const typeKeywords = new Set([
+      "const", "volatile", "signed", "unsigned", "long", "short",
+      "int", "char", "float", "double", "void", "struct", "union", "enum"
+    ]);
+    while (i < n) {
+      const c = src[i], nxt = src[i + 1];
+      if (c === "\n") { i++; bol = true; continue; }
+      if (c === " " || c === "\t" || c === "\r") { i++; continue; }
+      if (c === "/" && nxt === "*") {
+        let j = src.indexOf("*/", i + 2);
+        i = j === -1 ? n : j + 2;
+        bol = false;
+        continue;
+      }
+      if (c === "/" && nxt === "/") {
+        let j = src.indexOf("\n", i);
+        i = j === -1 ? n : j;
+        continue;
+      }
+      if (bol && c === "#") {
+        let j = src.indexOf("\n", i);
+        i = j === -1 ? n : j;
+        continue;
+      }
+      if (c === "\"" || c === "'") {
+        let j = i + 1;
+        while (j < n) {
+          if (src[j] === "\\") { j += 2; continue; }
+          if (src[j] === c) { j++; break; }
+          if (src[j] === "\n") break;
+          j++;
+        }
+        i = j;
+        bol = false;
+        if (pendingTag) pendingTag = false;
+        continue;
+      }
+      if (/[A-Za-z_]/.test(c)) {
+        let j = i + 1;
+        while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
+        const word = src.slice(i, j);
+        if (pendingTag) {
+          types.add(word);
+          pendingTag = false;
+        } else if (word === "struct" || word === "union" || word === "enum") {
+          pendingTag = true;
+        } else if (word === "typedef") {
+          typedefDepth = braceDepth;
+          lastIdent = "";
+        }
+        if (typedefDepth === braceDepth && !typeKeywords.has(word) && word !== "typedef") {
+          lastIdent = word;
+        }
+        i = j;
+        bol = false;
+        continue;
+      }
+      if (c === "{") {
+        braceDepth++;
+        pendingTag = false;
+        i++;
+        bol = false;
+        continue;
+      }
+      if (c === "}") {
+        braceDepth = Math.max(0, braceDepth - 1);
+        pendingTag = false;
+        i++;
+        bol = false;
+        continue;
+      }
+      if (c === ";" && typedefDepth >= 0 && braceDepth === typedefDepth) {
+        if (lastIdent) types.add(lastIdent);
+        typedefDepth = -1;
+        lastIdent = "";
+        pendingTag = false;
+        i++;
+        bol = false;
+        continue;
+      }
+      if (pendingTag) pendingTag = false;
+      i++;
+      bol = false;
+    }
+    return types;
+  }
+
   /* 简易 C 语法高亮（注释/预处理/字符串/数字/关键字/类型/函数名） */
   function highlightC(src) {
     let out = "";
     let i = 0;
     const n = src.length;
     let bol = true;
+    const userTypes = collectUserTypes(src);
     while (i < n) {
       const c = src[i], nxt = src[i + 1];
       if (c === "\n") { out += "\n"; i++; bol = true; continue; }
@@ -401,7 +499,7 @@
         while (k < n && (src[k] === " " || src[k] === "\t")) k++;
         let cls = "";
         if (CTRL_KW.has(word)) cls = "tok-kw";
-        else if (TYPE_KW.has(word)) cls = "tok-ty";
+        else if (TYPE_KW.has(word) || userTypes.has(word)) cls = "tok-ty";
         else if (CONST_KW.has(word)) cls = "tok-num";
         else if (src[k] === "(") cls = "tok-fn";
         out += cls ? '<span class="' + cls + '">' + esc(word) + "</span>" : esc(word);
