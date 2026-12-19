@@ -344,8 +344,8 @@
     return "#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    /* 在这里写你的代码 */\n    return 0;\n}\n";
   }
 
-  const CTRL_KW = new Set(["if", "else", "for", "while", "do", "switch", "case", "break", "continue", "return", "goto", "default", "typedef", "struct", "union", "enum"]);
-  const TYPE_KW = new Set(["char", "const", "double", "float", "int", "long", "short", "signed", "static", "unsigned", "void", "volatile", "extern", "register", "inline", "restrict", "size_t", "FILE", "bool", "sizeof"]);
+  const CTRL_KW = new Set(["if", "else", "for", "while", "do", "switch", "case", "break", "continue", "return", "goto", "default", "typedef", "struct", "union", "enum", "sizeof"]);
+  const TYPE_KW = new Set(["char", "const", "double", "float", "int", "long", "short", "signed", "static", "unsigned", "void", "volatile", "extern", "register", "inline", "restrict", "size_t", "FILE", "bool"]);
   const CONST_KW = new Set(["NULL", "EOF", "true", "false"]);
 
   /* 收集用户自定义的结构体/联合体/枚举名以及 typedef 类型名 */
