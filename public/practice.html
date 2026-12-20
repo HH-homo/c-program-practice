@@ -1286,10 +1286,28 @@
       ta.classList.add("composing");
       $("code-wrap").classList.add("hide-hl");
     });
-    ta.addEventListener("compositionend", () => {
+    /* 有些键盘布局/中文输入法不会以 e.key === "{" 触发 keydown，
+       这里在真正插入文本前兜底自动补全配对符号。 */
+    ta.addEventListener("beforeinput", (e) => {
+      if (e.inputType !== "insertText" || e.isComposing) return;
+      const data = e.data || "";
+      if (data.length === 1 && PAIRS[data]) {
+        e.preventDefault();
+        handlePair(data);
+      }
+    });
+    ta.addEventListener("compositionend", (e) => {
       ta.classList.remove("composing");
       $("code-wrap").classList.remove("hide-hl");
       updateGutter();
+      /* 输入法提交单个左括号/引号时补上右半部分，避免“打 { 不出 }”。 */
+      const data = e.data || "";
+      if (data.length === 1 && PAIRS[data]) {
+        const s = ta.selectionStart;
+        if (ta.selectionStart === ta.selectionEnd && ta.value[s] !== PAIRS[data]) {
+          replaceRange(s, s, PAIRS[data], s, s);
+        }
+      }
     });
     ta.addEventListener("keydown", (e) => {
       if (e.isComposing || e.keyCode === 229) return;
