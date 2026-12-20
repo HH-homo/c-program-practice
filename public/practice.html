@@ -1236,6 +1236,9 @@
     const oldText = oldChunk.join("\n");
     const newText = newChunk.join("\n");
     if (oldText === newText) return;
+    /* 只接受与目标行相交的改动块。结构体还没写分号等临时不完整代码，
+       clang-format 可能顺手改到下面的 int main，不能把这种无关改动带回来。 */
+    if (idx < p || idx >= p + oldChunk.length) return;
     /* 应用到当前文本：即使这期间敲了回车或在别处继续输入，只要被格式化的行没被改过就照样应用 */
     const cur = ta.value;
     const curLines = cur.split("\n");
