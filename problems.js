@@ -235,5 +235,6 @@ const ch7 = require('./problems-ch7.js');
 const lab4 = require('./problems-lab4.js');
 const ch8 = require('./problems-ch8.js');
 const ch6 = require('./problems-ch6.js');
+const past = require('./problems-past.js');
 
-module.exports = [P31, P32, P33, P34, P35, ...ch6, ...ch7, ...lab4, ...ch8];
+module.exports = [P31, P32, P33, P34, P35, ...ch6, ...ch7, ...lab4, ...ch8, ...past];

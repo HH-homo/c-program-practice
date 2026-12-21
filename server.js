@@ -43,6 +43,12 @@ const SETS = [
     title: '第八章 结构体与链表 · 课后编程题',
     range: '习题 8 编程题 1 ~ 10',
   },
+  {
+    id: 'past',
+    short: '历年期末编程题',
+    title: 'C 语言历年期末 · 编程题',
+    range: '历年期末编程题 1 ~ 27',
+  },
 ];
 
 function publicSet(s) {
