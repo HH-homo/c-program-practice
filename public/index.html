@@ -148,8 +148,9 @@
         const failed = ids.filter((id) => statuses[id] === "fail").length;
         const pct = ids.length ? Math.round(passed * 100 / ids.length) : 0;
         const allDone = ids.length > 0 && passed === ids.length;
-        const tagCls = s.id === "ch6" || s.id === "ch7" || s.id === "ch8" ? "ch7" : s.id === "lab4" ? "lab4" : s.id === "past" ? "past" : "exam";
-        const tagText = s.id === "ch6" ? "第六章作业" : s.id === "ch7" ? "课后作业" : s.id === "ch8" ? "第八章作业" : s.id === "lab4" ? "上机练习" : s.id === "past" ? "历年期末" : "测试题";
+        const isPast = s.id.startsWith("past");
+        const tagCls = s.id === "ch6" || s.id === "ch7" || s.id === "ch8" ? "ch7" : s.id === "lab4" ? "lab4" : isPast ? "past" : "exam";
+        const tagText = s.id === "ch6" ? "第六章作业" : s.id === "ch7" ? "课后作业" : s.id === "ch8" ? "第八章作业" : s.id === "lab4" ? "上机练习" : isPast ? "历年期末" : "测试题";
         const a = document.createElement("a");
         a.className = "card";
         a.href = "/practice.html?set=" + encodeURIComponent(s.id);

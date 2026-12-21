@@ -1,5 +1,5 @@
-/* C 语言程序设计历年第一学期期末考试 · 编程题（27 题） */
-const P = (obj) => Object.assign({ set: 'past' }, obj);
+/* C 语言程序设计历年第一学期期末考试 · 编程题（27 题，按学年分组） */
+const P = (obj) => obj;
 const L = (...rows) => rows.join('\n') + '\n';
 const NONE = 'NONE\n';
 
@@ -476,5 +476,23 @@ Q.push(P({
     { name: '多个符合', input: L('3', 'A M 25 5050', 'B F 30 9000', 'C M 30 6000'), expect: L('A 25 5050 100:50 50:1 20:0 10:0 5:0 1:0', 'C 30 6000 100:60 50:0 20:0 10:0 5:0 1:0') },
   ],
 }));
+
+const YEAR_SET = {
+  '2024-2025': 'past24',
+  '2023-2024': 'past23',
+  '2021-2022': 'past22',
+  '2019-2020': 'past20',
+  '2016-2017': 'past17',
+  '2014-2015': 'past15',
+  '2013-2014': 'past14',
+  '2012-2013': 'past13',
+};
+const counters = {};
+for (const q of Q) {
+  const year = q.title.split(' · ')[0];
+  q.set = YEAR_SET[year];
+  counters[q.set] = (counters[q.set] || 0) + 1;
+  q.nav = String(counters[q.set]);
+}
 
 module.exports = Q;
